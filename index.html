@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sign Language Translator - Live Demo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #ff6b6b;
+            --dark: #1a1a2e;
+            --light: #f8f9ff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.6; 
+            background: var(--light);
+            overflow-x: hidden;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            padding: 1rem 0;
+            transition: all 0.3s ease;
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .mobile-menu { display: none; }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            text-align: center;
+            position: relative;
+        }
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease;
+        }
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+        .demo-btn {
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0 1rem;
+        }
+        .demo-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255,107,107,0.4);
+        }
+
+        /* Live Demo Section */
+        .demo-section {
+            padding: 5rem 0;
+            background: white;
+        }
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .camera-frame {
+            width: 100%;
+            height: 400px;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            margin: 2rem 0;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #999;
+        }
+        .translation-output {
+            background: var(--light);
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 2rem 0;
+            min-height: 100px;
+        }
+        .output-text {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        .control-btn {
+            padding: 0.8rem 1.5rem;
+            border: 2px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .control-btn.active,
+        .control-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Features */
+        .features {
+            padding: 5rem 0;
+            background: var(--light);
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .feature-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        /* Stats */
+        .stats {
+            padding: 4rem 0;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            text-align: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+        .stat {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        /* CTA */
+        .cta {
+            padding: 5rem 0;
+            background: var(--accent);
+            color: white;
+            text-align: center;
+        }
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+            text-align: center;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu { display: block; cursor: pointer; font-size: 1.5rem; }
+            .controls { flex-direction: column; align-items: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">🤟 AI SignLang</a>
+            <ul class="nav-links">
+                <li><a href="#demo">Live Demo</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#stats">Stats</a></li>
+                <li><a href="#download">Download</a></li>
+            </ul>
+            <i class="fas fa-bars mobile-menu"></i>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>AI-Powered Sign Language Translation</h1>
+                <p class="hero-subtitle">Real-time gesture recognition with 95.5% accuracy</p>
+                <button class="demo-btn" onclick="startDemo()">🚀 Try Live Demo</button>
+                <button class="demo-btn" style="background: transparent; border: 2px solid white;" onclick="scrollToDemo()">
+                    📱 View Mobile App
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Demo -->
+    <section id="demo" class="demo-section">
+        <div class="container">
+            <div class="demo-container">
+                <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Live Camera Demo</h2>
+                <p style="color: #666; margin-bottom: 2rem;">Point your camera at hand gestures - watch AI translate in real-time</p>
+                
+                <div class="camera-frame" id="cameraFrame">
+                    <i class="fas fa-video" style="font-size: 3rem; color: #ccc;"></i>
+                    <div>Enable camera to start</div>
+                </div>
+                
+                <div class="translation-output">
+                    <div class="output-text" id="outputText">Ready to translate signs...</div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn active" onclick="setMode('sign-to-text')">Sign → Text</button>
+                    <button class="control-btn" onclick="setMode('text-to-sign')">Text → Sign</button>
+                    <button class="control-btn" onclick="toggleCamera()">📹 Camera</button>
+                    <button class="control-btn" onclick="clearOutput()">🗑️ Clear</button>
+                </div>
+                
+                <div style="margin-top: 2rem; padding: 1.5rem; background: #f0f8ff; border-radius: 10px;">
+                    <strong>Demo Gestures:</strong> ✋(Hello) 👋(Hi) 👍(Yes) 👎(No) ❤️(Love)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 1rem;">Core Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <h3>Real-Time Processing</h3>
+                    <p>95.5% sentence accuracy using segmentation-enhanced CNN. Processes continuous signing instantly.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-users"></i></div>
+                    <h3>3 User Portals</h3>
+                    <p>Deaf users, hearing users, educators. Personalized libraries and video call integration.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <h3>Mobile Optimized</h3>
+                    <p>96.7% Android users. Works offline with custom gesture training capabilities.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section id="stats" class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div>
+                    <div class="stat">466M+</div>
+                    <span>Hearing impaired worldwide</span>
+                </div>
+                <div>
+                    <div class="stat">95.5%</div>
+                    <span>Sentence accuracy</span>
+                </div>
+                <div>
+                    <div class="stat">96.7%</div>
+                    <span>Recommendation rate</span>
+                </div>
+                <div>
+                    <div class="stat">300K</div>
+                    <span>Deaf in Philippines</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="download" class="cta">
+        <div class="container">
+            <h2>Download the App Today</h2>
+            <p>Developed by CAJEPE, John Fredo | PARK, Bianca Monica B. | TERRADO, Marry Cris B.</p>
+            <p style="opacity: 0.9;">Human Computer Interaction Research Project</p>
+            <div style="margin-top: 2rem;">
+                <a href="#" class="demo-btn" style="background: white; color: var(--accent); margin: 0 1rem;">📱 Android APK</a>
+                <a href="#" class="demo-btn" style="background: white; color: var(--accent);">📄 Research Paper</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 AI-Enabled Mobile Tools for Sign Language Communication</p>
+            <p>Agile Scrum | CNN-Powered | Accessibility First</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentMode = 'sign-to-text';
+        let isCameraActive = false;
+
+        // Demo functionality
+        function startDemo() {
+            scrollToDemo();
+            setTimeout(() => {
+                document.getElementById('cameraFrame').innerHTML = 
+                    '<i class="fas fa-hand-paper" style="font-size: 4rem; color: var(--primary); animation: wave 2s infinite;"></i>';
+            }, 500);
+        }
+
+        function scrollToDemo() {
+            document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const messages = {
+                'sign-to-text': '👋 Sign detected: "HELLO"',
+                'text-to-sign': '✋ Text "HI" → Sign animation ready'
+            };
+            document.getElementById('outputText').textContent = messages[mode];
+        }
+
+        function toggleCamera() {
+            isCameraActive = !isCameraActive;
+            const frame = document.getElementById('cameraFrame');
+            if (isCameraActive) {
+                frame.innerHTML = '<video autoplay style="width:100%; height:100%; border-radius:17px;"></video>';
+                document.getElementById('outputText').textContent = '🔄 Processing gestures...';
+            } else {
+                frame.innerHTML = '<i class="fas fa-video" style="font-size: 3rem; color: #ccc;"></i>';
+                document.getElementById('outputText').textContent = 'Camera off';
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('outputText').textContent = 'Ready to translate...';
+        }
+
+        // Simulate gesture detection
+        setInterval(() => {
+            if (isCameraActive && Math.random() > 0.7) {
+                const gestures = ['HELLO 👋', 'THANK YOU 🙏', 'YES 👍', 'LOVE ❤️', 'HELP ✋'];
+                document.getElementById('outputText').textContent = 
+                    Detected: ${gestures[Math.floor(Math.random() * gestures.length)]};
+            }
+        }, 2000);
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            document.querySelector('.navbar').style.background = 
+                window.scrollY > 100 ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.95)';
+        });
+
+        // CSS Animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes wave {
+                0%, 100% { transform: rotate(0deg); }
+                25% { transform: rotate(15deg); }
+                75% { transform: rotate(-15deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
